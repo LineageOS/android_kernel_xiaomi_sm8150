@@ -39,7 +39,7 @@
 #include "codecs/wcd9360/wcd9360.h"
 #include "codecs/wsa881x.h"
 #include "codecs/wcd-mbhc-v2.h"
-#if defined(CONFIG_MACH_XIAOMI_SM8150) && !(defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU))
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 #include <soc/qcom/socinfo.h>
 #endif
 #ifdef CONFIG_SND_SOC_TFA9874_FOR_DAVI
@@ -74,7 +74,7 @@
 #define WCN_CDC_SLIM_RX_CH_MAX 2
 #define WCN_CDC_SLIM_TX_CH_MAX 3
 
-#if defined(CONFIG_MACH_XIAOMI_SM8150) && !(defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU))
+#ifdef CONFIG_MACH_XIAOMI_SM8150
 #define CS35L41_CODEC_NAME "cs35l41.0-0040"
 #endif
 
@@ -4612,7 +4612,7 @@ static void *def_wcd_mbhc_cal(void)
 	btn_high = ((void *)&btn_cfg->_v_btn_low) +
 		(sizeof(btn_cfg->_v_btn_low[0]) * btn_cfg->num_btn);
 
-#ifdef CONFIG_MACH_XIAOMI_NABU
+#if defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU)
 	btn_high[0] = 75;
 	btn_high[1] = 225;
 	btn_high[2] = 450;
@@ -6201,38 +6201,7 @@ static struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
 		.ignore_pmdown_time = 1,
 		.id = MSM_FRONTEND_DAI_MULTIMEDIA17,
 	},
-#ifdef CONFIG_MACH_XIAOMI_SM8150
-	{
-		.name = "Quaternary MI2S_RX Hostless Playback",
-		.stream_name = "Quaternary MI2S_RX Hostless Playback",
-		.cpu_dai_name = "QUAT_MI2S_RX_HOSTLESS",
-		.platform_name = "msm-pcm-hostless",
-		.dynamic = 1,
-		.dpcm_playback = 1,
-		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
-			    SND_SOC_DPCM_TRIGGER_POST},
-		.no_host_mode = SND_SOC_DAI_LINK_NO_HOST,
-		.ignore_suspend = 1,
-		.ignore_pmdown_time = 1,
-		.codec_dai_name = "snd-soc-dummy-dai",
-		.codec_name = "snd-soc-dummy",
-	},
-	{
-		.name = "Quaternary MI2S_TX Hostless Capture",
-		.stream_name = "Quaternary MI2S_TX Hostless Capture",
-		.cpu_dai_name = "QUAT_MI2S_TX_HOSTLESS",
-		.platform_name = "msm-pcm-hostless",
-		.dynamic = 1,
-		.dpcm_capture = 1,
-		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
-			SND_SOC_DPCM_TRIGGER_POST},
-		.no_host_mode = SND_SOC_DAI_LINK_NO_HOST,
-		.ignore_suspend = 1,
-		.ignore_pmdown_time = 1,
-		.codec_dai_name = "snd-soc-dummy-dai",
-		.codec_name = "snd-soc-dummy",
-	},
-#endif
+
 	{
 		.name = "MultiMedia30 Playback",
 		.stream_name = "MultiMedia30",
@@ -6263,7 +6232,6 @@ static struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
 		.ignore_pmdown_time = 1,
 		.id = MSM_FRONTEND_DAI_MULTIMEDIA31,
 	},
-#ifndef CONFIG_MACH_XIAOMI_SM8150
 	{
 		.name = "Quaternary MI2S_RX Hostless Playback",
 		.stream_name = "Quaternary MI2S_RX Hostless Playback",
@@ -6294,7 +6262,6 @@ static struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
 		.codec_dai_name = "snd-soc-dummy-dai",
 		.codec_name = "snd-soc-dummy",
 	},
-#endif
 /* Voice Stub */
 	{
 		.name = "Voice Stub",
@@ -7139,19 +7106,14 @@ static struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
 		.ops = &msm_mi2s_be_ops,
 		.ignore_suspend = 1,
 	},
-#if !defined(CONFIG_MACH_XIAOMI_SM8150) || defined(CONFIG_MACH_XIAOMI_VAYU)
+#ifndef CONFIG_MACH_XIAOMI_SM8150
 	{
 		.name = LPASS_BE_QUAT_MI2S_RX,
 		.stream_name = "Quaternary MI2S Playback",
 		.cpu_dai_name = "msm-dai-q6-mi2s.3",
 		.platform_name = "msm-pcm-routing",
-#ifdef CONFIG_SND_SOC_TAS256X
-		.codec_name     = "tas256x.1-004c",
-		.codec_dai_name = "tas256x ASI1",
-#else
 		.codec_name = "msm-stub-codec.1",
 		.codec_dai_name = "msm-stub-rx",
-#endif
 		.no_pcm = 1,
 		.dpcm_playback = 1,
 		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_RX,
@@ -7161,19 +7123,14 @@ static struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
 		.ignore_pmdown_time = 1,
 	},
 #endif
-#ifndef CONFIG_MACH_XIAOMI_NABU
+#if !(defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU))
 	{
 		.name = LPASS_BE_QUAT_MI2S_TX,
 		.stream_name = "Quaternary MI2S Capture",
 		.cpu_dai_name = "msm-dai-q6-mi2s.3",
 		.platform_name = "msm-pcm-routing",
-#ifdef CONFIG_SND_SOC_TAS256X
-		.codec_name     = "tas256x.1-004c",
-		.codec_dai_name = "tas256x ASI1",
-#else
 		.codec_name = "msm-stub-codec.1",
 		.codec_dai_name = "msm-stub-tx",
-#endif
 		.no_pcm = 1,
 		.dpcm_capture = 1,
 		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_TX,
@@ -7232,7 +7189,39 @@ static struct snd_soc_dai_link quat_mi2s_rx_cs35l41_dai_links[] = {
 		.ignore_pmdown_time = 1,
 	},
 };
-#elif defined(CONFIG_MACH_XIAOMI_SM8150) && !defined(CONFIG_MACH_XIAOMI_VAYU)
+#elif defined(CONFIG_MACH_XIAOMI_VAYU)
+static struct snd_soc_dai_link quat_mi2s_rx_tas256x_dai_links[] = {
+	{
+		.name = LPASS_BE_QUAT_MI2S_RX,
+		.stream_name = "Quaternary MI2S Playback",
+		.cpu_dai_name = "msm-dai-q6-mi2s.3",
+		.platform_name = "msm-pcm-routing",
+		.codec_name     = "tas256x.1-004c",
+		.codec_dai_name = "tas256x ASI1",
+		.no_pcm = 1,
+		.dpcm_playback = 1,
+		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_RX,
+		.be_hw_params_fixup = msm_be_hw_params_fixup,
+		.ops = &msm_mi2s_be_ops,
+		.ignore_suspend = 1,
+		.ignore_pmdown_time = 1,
+	},
+	{
+		.name = LPASS_BE_QUAT_MI2S_TX,
+		.stream_name = "Quaternary MI2S Capture",
+		.cpu_dai_name = "msm-dai-q6-mi2s.3",
+		.platform_name = "msm-pcm-routing",
+		.codec_name     = "tas256x.1-004c",
+		.codec_dai_name = "tas256x ASI1",
+		.no_pcm = 1,
+		.dpcm_capture = 1,
+		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_TX,
+		.be_hw_params_fixup = msm_be_hw_params_fixup,
+		.ops = &msm_mi2s_be_ops,
+		.ignore_suspend = 1,
+	},
+};
+#elif defined(CONFIG_MACH_XIAOMI_SM8150)
 static struct snd_soc_dai_link quat_mi2s_rx_tas2557_dai_links[] = {
 	{
 		.name = LPASS_BE_QUAT_MI2S_RX,
@@ -7454,6 +7443,8 @@ static struct snd_soc_dai_link msm_tavil_dai_links[
 			 ARRAY_SIZE(quat_mi2s_rx_tas2557_dai_links) +
 			 ARRAY_SIZE(quat_mi2s_rx_tfa9874_dai_links) +
 			 ARRAY_SIZE(quat_mi2s_rx_cs35l41_dai_links) +
+#elif defined(CONFIG_MACH_XIAOMI_VAYU)
+			 ARRAY_SIZE(quat_mi2s_rx_tas256x_dai_links) +
 #endif
 			 ARRAY_SIZE(msm_auxpcm_be_dai_links)];
 
@@ -7908,6 +7899,11 @@ static struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
 					sizeof(quat_mi2s_rx_tfa9874_dai_links));
 				total_links += ARRAY_SIZE(quat_mi2s_rx_tfa9874_dai_links);
 			}
+#elif defined(CONFIG_MACH_XIAOMI_VAYU)
+			memcpy(msm_tavil_dai_links + total_links,
+				quat_mi2s_rx_tas256x_dai_links,
+				sizeof(quat_mi2s_rx_tas256x_dai_links));
+			total_links += ARRAY_SIZE(quat_mi2s_rx_tas256x_dai_links);
 #elif defined(CONFIG_MACH_XIAOMI_NABU)
 			memcpy(msm_tavil_dai_links + total_links,
 				quat_mi2s_rx_cs35l41_dai_links,
