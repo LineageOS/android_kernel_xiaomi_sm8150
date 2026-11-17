@@ -3850,7 +3850,8 @@ static void fts_gesture_event_handler(struct fts_ts_info *info,
 	    event[1] == EVT_TYPE_USER_GESTURE) {
 		needCoords = 1;
 #ifdef CONFIG_FTS_FOD_AREA_REPORT
-		if (event[2] == GEST_ID_LONG_PRESS && info->fod_status) {
+		if (event[2] == GEST_ID_LONG_PRESS &&
+		    (info->fod_status || info->aod_status)) {
 			touch_area = (event[9] << 8) | (event[8]);
 			fod_overlap = (event[11] << 8) | (event[10]);
 			if ((!info->sensor_sleep &&
@@ -3954,7 +3955,8 @@ static void fts_gesture_event_handler(struct fts_ts_info *info,
 				}
 			}
 			goto gesture_done;
-		} else if (event[2] == GEST_ID_SINGTAP && info->fod_status) {
+		} else if (event[2] == GEST_ID_SINGTAP &&
+			   (info->fod_status || info->aod_status)) {
 			input_report_key(info->input_dev, KEY_GOTO, 1);
 			input_sync(info->input_dev);
 			input_report_key(info->input_dev, KEY_GOTO, 0);
@@ -4868,7 +4870,7 @@ static int fts_mode_handler(struct fts_ts_info *info, int force)
 		logError(0, "%s %s: Screen OFF... \n", tag, __func__);
 
 #ifdef CONFIG_FTS_FOD_AREA_REPORT
-		if (info->fod_status) {
+		if (info->fod_status || info->aod_status) {
 			logError(1, "%s %s: Sense OFF by FOD \n", tag,
 				 __func__);
 			logError(1, "%s %s,send long press and gesture cmd\n",
@@ -5855,7 +5857,7 @@ static void fts_suspend_work(struct work_struct *work)
 
 	info->sensor_sleep = true;
 
-	if (info->gesture_enabled || info->fod_status)
+	if (info->gesture_enabled || info->fod_status || info->aod_status)
 		fts_enableInterrupt();
 #ifdef CONFIG_FTS_TOUCH_COUNT_DUMP
 	sysfs_notify(&fts_info->fts_touch_dev->kobj, NULL,
@@ -5897,6 +5899,7 @@ static int fts_drm_state_chg_callback(struct notifier_block *nb,
 					 "POWER DOWN" :
 					 "LP");
 
+			info->aod_status = true;
 			flush_workqueue(info->event_wq);
 			queue_work(info->event_wq, &info->suspend_work);
 		} else if (val == MSM_DRM_EVENT_BLANK &&
@@ -5906,6 +5909,7 @@ static int fts_drm_state_chg_callback(struct notifier_block *nb,
 
 			logError(1, "%s %s: FB_BLANK_UNBLANK\n", tag, __func__);
 
+			info->aod_status = false;
 			flush_workqueue(info->event_wq);
 			queue_work(info->event_wq, &info->resume_work);
 		}
