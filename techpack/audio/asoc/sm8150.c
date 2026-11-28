@@ -6263,7 +6263,13 @@ static struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
 		.ignore_pmdown_time = 1,
 		.id = MSM_FRONTEND_DAI_MULTIMEDIA31,
 	},
-#if !(defined(CONFIG_MACH_XIAOMI_VAYU) || defined(CONFIG_MACH_XIAOMI_NABU))
+/*
+ * Xiaomi sm8150 devices already get these two hostless links from the
+ * CONFIG_MACH_XIAOMI_SM8150 block above. Adding them again (as happened on
+ * raphael and every other device except vayu and nabu) registers duplicate
+ * DAI links, and the sound card fails with -EEXIST (-17).
+ */
+#ifndef CONFIG_MACH_XIAOMI_SM8150
 	{
 		.name = "Quaternary MI2S_RX Hostless Playback",
 		.stream_name = "Quaternary MI2S_RX Hostless Playback",
