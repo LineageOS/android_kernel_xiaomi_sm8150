@@ -16,6 +16,24 @@
       "message": "What does it fix?",
       "revId": "190cd7b9385256194db92c1fc8c8cbb5489f1af9",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "db0fd5f8_06e83644",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 34612
+      },
+      "writtenOn": "2026-12-03T13:21:55Z",
+      "side": 1,
+      "message": "Fixes audio on cepheus and raphael when the TAS256x codec is enabled in the common config. These changes are also present in the vayu audio kernel source.",
+      "parentUuid": "140ebdf4_b26e95b9",
+      "revId": "190cd7b9385256194db92c1fc8c8cbb5489f1af9",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
