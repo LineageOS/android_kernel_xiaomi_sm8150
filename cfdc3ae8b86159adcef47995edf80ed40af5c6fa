@@ -16,6 +16,23 @@
       "message": "@armdebug@protonmail.com sorry, I\u0027d like to keep everything as close as the Xiaomi import, at the same time, those are legit fixes, thanks\n\nWe dropped TAS256x from the common fragment, so no issue is currently present now",
       "revId": "cfdc3ae8b86159adcef47995edf80ed40af5c6fa",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7e164c6_2eb9a462",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25732
+      },
+      "writtenOn": "2026-12-09T22:24:10Z",
+      "side": 1,
+      "message": "Works on nabu, merging once I test on vayu and raphael",
+      "revId": "cfdc3ae8b86159adcef47995edf80ed40af5c6fa",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
