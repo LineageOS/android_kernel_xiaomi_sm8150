@@ -1308,6 +1308,15 @@ static int32_t nvt_parse_dt(struct device *dev)
 			NVT_LOG("mp_name: %s", config_info->nvt_mp_name);
 		}
 
+		/* Optional, loaded while the pen input is enabled */
+		if (!of_property_read_string(temp, "novatek,pen-fw-name",
+					     &config_info->nvt_pen_fw_name))
+			NVT_LOG("pen_fw_name: %s", config_info->nvt_pen_fw_name);
+
+		if (!of_property_read_string(temp, "novatek,pen-mp-name",
+					     &config_info->nvt_pen_mp_name))
+			NVT_LOG("pen_mp_name: %s", config_info->nvt_pen_mp_name);
+
 		config_info++;
 	}
 
@@ -1377,18 +1386,33 @@ bool is_lockdown_empty(u8 *lockdown)
 	return ret;
 }
 
+static void nvt_select_fw_name(void)
+{
+	struct nvt_config_info *config;
+
+	if (ts->panel_index < 0) {
+		ts->fw_name = DEFAULT_BOOT_UPDATE_FIRMWARE_NAME;
+		ts->mp_name = DEFAULT_MP_UPDATE_FIRMWARE_NAME;
+		return;
+	}
+
+	config = &ts->config_array[ts->panel_index];
+	if (ts->pen_input_dev_enable && config->nvt_pen_fw_name) {
+		ts->fw_name = config->nvt_pen_fw_name;
+		ts->mp_name = config->nvt_pen_mp_name ?: config->nvt_mp_name;
+	} else {
+		ts->fw_name = config->nvt_fw_name;
+		ts->mp_name = config->nvt_mp_name;
+	}
+}
+
 void nvt_match_fw(void)
 {
 	NVT_LOG("start match fw name");
 	if (is_lockdown_empty(ts->lockdown_info))
 		flush_delayed_work(&ts->nvt_lockdown_work);
-	if (nvt_get_panel_type(ts) < 0) {
-		ts->fw_name = DEFAULT_BOOT_UPDATE_FIRMWARE_NAME;
-		ts->mp_name = DEFAULT_MP_UPDATE_FIRMWARE_NAME;
-	} else {
-		ts->fw_name = ts->config_array[ts->panel_index].nvt_fw_name;
-		ts->mp_name = ts->config_array[ts->panel_index].nvt_mp_name;
-	}
+	nvt_get_panel_type(ts);
+	nvt_select_fw_name();
 }
 
 /*******************************************************
@@ -2119,6 +2143,7 @@ static ssize_t pen_store(struct kobject *kobj, struct kobj_attribute *attr,
 	ts->pen_input_dev_enable = !!val;
 	disable_pen_input_device(!ts->pen_input_dev_enable);
 	release_pen_event();
+	schedule_work(&ts->pen_fw_switch_work);
 
 	return count;
 }
@@ -2461,6 +2486,7 @@ static int nvt_set_cur_value(int nvt_mode, int nvt_value)
 			ts->pen_input_dev_enable ? "ENABLE" : "DISABLE");
 		disable_pen_input_device(!ts->pen_input_dev_enable);
 		release_pen_event();
+		schedule_work(&ts->pen_fw_switch_work);
 		return 0;
 	}
 
@@ -2893,6 +2919,42 @@ Description:
 return:
 	Executive outcomes. 0---succeed. negative---failed
 *******************************************************/
+static void nvt_pen_fw_switch_work(struct work_struct *work)
+{
+	const u8 *fw_name;
+
+	mutex_lock(&ts->lock);
+
+	/* Firmware not matched yet, the boot update will pick the right one */
+	if (!ts->fw_name) {
+		mutex_unlock(&ts->lock);
+		return;
+	}
+
+	fw_name = ts->fw_name;
+	nvt_select_fw_name();
+
+	/* Resume loads the selected firmware anyway */
+	if (ts->fw_name == fw_name || !bTouchIsAwake) {
+		mutex_unlock(&ts->lock);
+		return;
+	}
+
+	NVT_LOG("pen input %s, switching to %s",
+		ts->pen_input_dev_enable ? "enabled" : "disabled", ts->fw_name);
+	if (nvt_update_firmware(ts->fw_name))
+		NVT_ERR("download firmware failed\n");
+	nvt_check_fw_reset_state(RESET_STATE_REK);
+
+	mutex_unlock(&ts->lock);
+
+	/* The firmware starts with its defaults */
+	disable_pen_input_device(!ts->pen_input_dev_enable);
+#ifdef CONFIG_TOUCHSCREEN_XIAOMI_TOUCHFEATURE
+	nvt_game_mode_recovery();
+#endif
+}
+
 static int32_t nvt_ts_probe(struct spi_device *client)
 {
 	int32_t ret = 0;
@@ -3193,6 +3255,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	INIT_WORK(&ts->switch_mode_work, nvt_switch_mode_work);
 	INIT_WORK(&ts->pen_charge_state_change_work,
 		  nvt_pen_charge_state_change_work);
+	INIT_WORK(&ts->pen_fw_switch_work, nvt_pen_fw_switch_work);
 	ts->pen_is_charge = false;
 
 	ts->lkdown_readed = false;

@@ -133,6 +133,8 @@ struct nvt_config_info {
 	const char *nvt_fw_name;
 	const char *nvt_mp_name;
 	const char *nvt_limit_name;
+	const char *nvt_pen_fw_name;
+	const char *nvt_pen_mp_name;
 };
 
 struct nvt_ts_data {
@@ -142,6 +144,7 @@ struct nvt_ts_data {
 	struct delayed_work nvt_lockdown_work;
 	struct work_struct switch_mode_work;
 	struct work_struct pen_charge_state_change_work;
+	struct work_struct pen_fw_switch_work;
 	bool pen_is_charge;
 	struct notifier_block pen_charge_state_notifier;
 	uint16_t addr;
