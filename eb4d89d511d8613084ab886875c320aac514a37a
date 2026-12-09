@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd7a293a_aedf6769",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25732
+      },
+      "writtenOn": "2026-12-09T22:25:48Z",
+      "side": 1,
+      "message": "No other driver writes to this register, and this register has been dropped by qcom, also adapted the fix for a USB PD issue on clean shutdown and power on (from what I understood)",
+      "revId": "eb4d89d511d8613084ab886875c320aac514a37a",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
