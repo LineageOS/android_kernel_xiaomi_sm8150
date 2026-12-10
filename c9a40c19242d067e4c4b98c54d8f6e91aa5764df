@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3912761_c167ae6b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25732
+      },
+      "writtenOn": "2026-12-10T15:59:35Z",
+      "side": 1,
+      "message": "```\n../../../../../../kernel/xiaomi/sm8150/drivers/gpu/drm/msm/dsi-staging/dsi_panel.c:827:8: error: implicit declaration of function \u0027dsi_panel_enable_doze\u0027 [-Werror,-Wimplicit-function-declaration]\n  827 |                 rc \u003d dsi_panel_enable_doze(panel);\n      |                      ^\n../../../../../../kernel/xiaomi/sm8150/drivers/gpu/drm/msm/dsi-staging/dsi_panel.c:827:8: note: did you mean \u0027dsi_panel_enable\u0027?\n../../../../../../kernel/xiaomi/sm8150/drivers/gpu/drm/msm/dsi-staging/dsi_panel.h:346:5: note: \u0027dsi_panel_enable\u0027 declared here\n  346 | int dsi_panel_enable(struct dsi_panel *panel);\n      |     ^\n1 error generated.\n```",
+      "revId": "c9a40c19242d067e4c4b98c54d8f6e91aa5764df",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
