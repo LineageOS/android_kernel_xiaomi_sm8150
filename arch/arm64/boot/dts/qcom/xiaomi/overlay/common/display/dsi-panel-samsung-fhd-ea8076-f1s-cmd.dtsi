@@ -301,7 +301,8 @@
 				qcom,mdss-dsi-h-sync-pulse = <0>;
 
 				qcom,mdss-dsi-dispparam-hbm-fod-off-command = [
-					15 01 00 00 10 00 02 53 20];
+					15 01 00 00 10 00 02 53 20
+					15 01 00 00 00 00 02 53 28];
 				qcom,mdss-dsi-dispparam-hbm-fod-off-command-state = "dsi_hs_mode";
 				qcom,mdss-dsi-dispparam-hbm-fod-on-command = [
 					39 00 00 00 00 00 03 F0 5A 5A
